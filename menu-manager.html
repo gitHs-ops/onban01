@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>온반 — 관리자</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  body{max-width:1000px;margin:0 auto;background:var(--bg);min-height:100vh;padding-bottom:40px}
+  .topbar{position:sticky;top:0;z-index:50;background:var(--grad);color:#fff;padding:14px 20px 0;box-shadow:var(--shadow)}
+  .topbar .brand{display:flex;align-items:center;justify-content:space-between}
+  .topbar .brand b{font-size:20px;font-weight:900}
+  .topbar .brand .out{font-size:13px;background:rgba(255,255,255,.2);padding:6px 12px;border-radius:9px;color:#fff}
+  .tabs{display:flex;gap:6px;margin-top:12px}
+  .tab{padding:12px 18px;color:#dff3f2;font-weight:700;border-bottom:3px solid transparent;position:relative}
+  .tab.active{color:#fff;border-bottom-color:var(--amber)}
+  .tab .badge{position:absolute;top:6px;right:4px}
+  .panel{padding:18px 20px}
+  .hide{display:none!important}
+  h2{font-size:18px;margin:0 0 14px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  input,select,textarea{padding:10px;border:1.5px solid var(--line);border-radius:10px;font-size:14px}
+  textarea{resize:vertical}
+  /* 메뉴 등록 테이블 */
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+  th{background:#eef5f4;color:var(--teal);font-weight:800;font-size:13px}
+  td input,td select{width:100%;padding:7px;border:1px solid var(--line)}
+  td.tight{width:64px} td.num input{text-align:right}
+  .delrow{color:var(--danger);font-weight:800;cursor:pointer}
+  /* 주문 카드 */
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .fbtn{padding:8px 14px;border-radius:999px;background:#eef5f4;color:var(--teal);font-weight:700;font-size:13px}
+  .fbtn.active{background:var(--teal);color:#fff}
+  .ocard{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:16px;margin-bottom:14px;border-left:5px solid var(--line)}
+  .ocard.s-pending{border-left-color:var(--amber)}
+  .ocard.s-confirmed{border-left-color:#1d6fd0}
+  .ocard.s-delivered{border-left-color:var(--ok)}
+  .ocard.s-cancelled{border-left-color:#bbb;opacity:.7}
+  .ocard .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .ocard .who{font-weight:800;font-size:16px}
+  .ocard .meta{font-size:13px;color:var(--muted);margin-top:2px}
+  .ocard .items{margin:10px 0;font-size:14px;line-height:1.7}
+  .newreq{background:#fff7e6;border:1px solid #f3d99a;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .newreq .dot{color:var(--amber-dk);font-weight:800}
+  .replyrow{display:flex;gap:8px;margin-top:10px}
+  .replyrow input{flex:1}
+  .statusrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .kakao{background:#fff;border:1px dashed var(--line);border-radius:10px;padding:12px;margin-top:12px;white-space:pre-wrap;font-size:13px;color:var(--ink)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <b>⚙️ 온반 관리자</b>
+    <button class="out" onclick="logout()">로그아웃</button>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-tab="menu" onclick="tab('menu')">메뉴 등록</div>
+    <div class="tab" data-tab="orders" onclick="tab('orders')">주문 관리<span class="badge hide" id="ordBadge">0</span></div>
+    <div class="tab" data-tab="settings" onclick="tab('settings')">설정</div>
+  </div>
+</div>
+
+<!-- 메뉴 등록 -->
+<div class="panel" id="tab-menu">
+  <h2>일별 메뉴 / 재고 등록</h2>
+  <div class="toolbar">
+    <label>날짜 <input type="date" id="menuDate" onchange="loadDaily()"></label>
+    <button class="btn btn-ghost btn-sm" onclick="addMenuRow()">＋ 행 추가</button>
+    <button class="btn btn-line btn-sm" onclick="loadFromMaster()">사전에서 불러오기</button>
+    <button class="btn btn-primary btn-sm" onclick="saveDaily()">저장</button>
+  </div>
+  <table>
+    <thead><tr>
+      <th>메뉴명</th><th class="tight">카테고리</th><th class="tight">가격(천원)</th>
+      <th class="tight">재고</th><th class="tight">아이</th><th>사진 URL</th><th></th>
+    </tr></thead>
+    <tbody id="menuRows"></tbody>
+  </table>
+  <div class="kakao" id="kakaoText"></div>
+  <button class="btn btn-amber btn-sm" style="margin-top:10px" onclick="copyKakao()">카카오 발송문 복사</button>
+</div>
+
+<!-- 주문 관리 -->
+<div class="panel hide" id="tab-orders">
+  <div class="toolbar">
+    <label>날짜 <input type="date" id="orderDate" onchange="loadOrders()"></label>
+    <button class="btn btn-ghost btn-sm" onclick="loadOrders()">새로고침</button>
+  </div>
+  <div class="filters" id="filters">
+    <button class="fbtn active" data-f="all" onclick="setFilter('all')">전체</button>
+    <button class="fbtn" data-f="pending" onclick="setFilter('pending')">접수</button>
+    <button class="fbtn" data-f="confirmed" onclick="setFilter('confirmed')">배송확정</button>
+    <button class="fbtn" data-f="delivered" onclick="setFilter('delivered')">완료</button>
+    <button class="fbtn" data-f="cancelled" onclick="setFilter('cancelled')">취소</button>
+  </div>
+  <div id="orderList"></div>
+  <div class="empty hide" id="orderEmpty" style="text-align:center;color:var(--muted);padding:50px"><div style="font-size:42px">📋</div><p>주문이 없습니다.</p></div>
+</div>
+
+<!-- 설정 -->
+<div class="panel hide" id="tab-settings">
+  <h2>설정</h2>
+  <div class="card" style="padding:16px;max-width:520px">
+    <h3 style="margin-top:0">계좌 정보</h3>
+    <div class="row"><input id="setBank" placeholder="은행"><input id="setHolder" placeholder="예금주"><input id="setAccount" placeholder="계좌번호"></div>
+    <h3>알림</h3>
+    <label style="display:block;margin:6px 0"><input type="checkbox" id="setAlim"> 알림톡 사용</label>
+    <label style="display:block;margin:6px 0"><input type="checkbox" id="setSms"> SMS 폴백 사용</label>
+    <h3>관리자 알림 수신번호</h3>
+    <input id="setAdminPhone" placeholder="01000000000" style="width:100%">
+    <h3>GAS 알림 프록시 URL</h3>
+    <input id="setGasSms" placeholder="https://script.google.com/.../exec" style="width:100%">
+    <button class="btn btn-primary" style="margin-top:16px;width:100%" onclick="saveSettings()">설정 저장</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* 인증 게이트 — 미인증 접근 차단 */
+if(sessionStorage.getItem('onban_admin')!=='1'){ location.replace('index.html'); }
+
+const $=s=>document.querySelector(s);
+const api=(p,o)=>fetch(p,o).then(r=>r.json());
+const fmt=t=>(Math.round(t*1000)).toLocaleString()+'원';
+const today=new Date(Date.now()+9*3600*1000).toISOString().slice(0,10);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800);}
+function logout(){ sessionStorage.removeItem('onban_admin'); location.href='index.html'; }
+
+let curFilter='all', orders=[], settings={};
+const CATS=['메인','국','반찬','김치','아이반찬','기타'];
+const DELIV=['매장픽업','현관앞','경비실','택배보관함','현관에서 직접수령'];
+
+function tab(name){
+  document.querySelectorAll('[id^=tab-]').forEach(p=>p.classList.add('hide'));
+  $('#tab-'+name).classList.remove('hide');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
+  if(name==='orders') loadOrders();
+  location.hash=name;
+}
+
+/* ───── 메뉴 등록 ───── */
+function menuRowHtml(m={}){
+  return `<tr>
+    <td><input class="m-name" value="${(m.name||'').replace(/"/g,'&quot;')}" placeholder="메뉴명"></td>
+    <td class="tight"><select class="m-cat">${CATS.map(c=>`<option ${c===m.cat?'selected':''}>${c}</option>`).join('')}</select></td>
+    <td class="tight num"><input class="m-price" type="number" step="0.5" value="${m.price??''}"></td>
+    <td class="tight num"><input class="m-stock" type="number" value="${m.stock??0}"></td>
+    <td class="tight" style="text-align:center"><input class="m-child" type="checkbox" ${m.child?'checked':''}></td>
+    <td><input class="m-img" value="${(m.img_url||'').replace(/"/g,'&quot;')}" placeholder="https://..."></td>
+    <td><span class="delrow" onclick="this.closest('tr').remove();buildKakao()">✕</span></td>
+  </tr>`;
+}
+function addMenuRow(m){ $('#menuRows').insertAdjacentHTML('beforeend', menuRowHtml(m)); }
+async function loadDaily(){
+  const date=$('#menuDate').value; if(!date) return;
+  const j=await api('/api/menu/'+date);
+  $('#menuRows').innerHTML='';
+  (j.menus||[]).forEach(m=>addMenuRow({...m,price:Number(m.price)}));
+  if(!(j.menus||[]).length) addMenuRow();
+  buildKakao();
+}
+async function loadFromMaster(){
+  const j=await api('/api/menu/all');
+  (j.menus||[]).slice(0,20).forEach(m=>addMenuRow({...m,price:Number(m.price),stock:0}));
+  buildKakao();
+}
+function collectMenus(){
+  return [...document.querySelectorAll('#menuRows tr')].map(tr=>({
+    name:tr.querySelector('.m-name').value.trim(),
+    cat:tr.querySelector('.m-cat').value,
+    price:Number(tr.querySelector('.m-price').value)||0,
+    stock:Number(tr.querySelector('.m-stock').value)||0,
+    child:tr.querySelector('.m-child').checked?1:0,
+    img_url:tr.querySelector('.m-img').value.trim(),
+  })).filter(m=>m.name);
+}
+async function saveDaily(){
+  const date=$('#menuDate').value; if(!date){ toast('날짜를 선택하세요'); return; }
+  const menus=collectMenus();
+  const j=await api('/api/menu/daily',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date,menus})});
+  if(j.success){ toast('메뉴를 저장했습니다'); buildKakao(); } else toast('저장 실패');
+}
+function buildKakao(){
+  const date=$('#menuDate').value, menus=collectMenus();
+  if(!menus.length){ $('#kakaoText').textContent=''; return; }
+  const lines=menus.map(m=>`· ${m.name} ${fmt(m.price)}${m.stock?` (${m.stock}개)`:' (품절)'}`);
+  $('#kakaoText').textContent=`[온반] ${date.slice(5).replace('-','/')} 오늘의 메뉴 🍱\n\n${lines.join('\n')}\n\n주문은 링크에서 부탁드려요!`;
+}
+function copyKakao(){ navigator.clipboard?.writeText($('#kakaoText').textContent); toast('발송문 복사됨'); }
+document.addEventListener('input',e=>{ if(e.target.closest('#menuRows')) buildKakao(); });
+
+/* ───── 주문 관리 ───── */
+function setFilter(f){ curFilter=f; document.querySelectorAll('.fbtn').forEach(b=>b.classList.toggle('active',b.dataset.f===f)); renderOrders(); }
+async function loadOrders(){
+  const date=$('#orderDate').value||today;
+  const j=await api('/api/orders?date='+date);
+  orders=j.orders||[]; renderOrders(); updateBadge();
+}
+function updateBadge(){
+  const n=orders.filter(o=>o.status!=='cancelled' && Number(o.addreq_acked)===0 && (o.additional_request||'').trim()).length;
+  const b=$('#ordBadge'); b.textContent=n; b.classList.toggle('hide', n===0);
+}
+function renderOrders(){
+  let list=curFilter==='all'?orders:orders.filter(o=>o.status===curFilter);
+  $('#orderEmpty').classList.toggle('hide', list.length>0);
+  $('#orderList').innerHTML=list.map(orderCard).join('');
+}
+const SK={pending:'접수중',confirmed:'배송확정',delivered:'배송완료',cancelled:'취소됨'};
+function orderCard(o){
+  const items=Array.isArray(o.items)?o.items:[];
+  const itemStr=items.map(it=>`${it.name} ${it.qty}개`).join(', ');
+  const newReq=o.status!=='cancelled' && Number(o.addreq_acked)===0 && (o.additional_request||'').trim();
+  return `<div class="ocard s-${o.status}">
+    <div class="head">
+      <div>
+        <div class="who">${o.name||'-'} <span style="font-weight:400;color:var(--muted);font-size:13px">${o.phone||''}</span></div>
+        <div class="meta">${(o.date||'').slice(5)} ${o.time||''} · 수령: ${o.memo||'-'} ${o.addr?'· '+o.addr:''} ${o.is_reorder?'· 🔁재주문':''}</div>
+      </div>
+      <span class="pill pill-${o.status}">${SK[o.status]||o.status}</span>
+    </div>
+    <div class="items">${itemStr} <b>· 합계 ${fmt(o.total)}</b></div>
+    ${(o.additional_request||'').trim()?`<div class="newreq">
+      <span>${newReq?'<span class="dot">● 신규</span> ':''}📝 ${o.additional_request}</span>
+      ${newReq?`<button class="btn btn-ghost btn-sm" onclick="ackReq('${o.id}')">확인 ✓</button>`:''}
+    </div>`:''}
+    <div class="replyrow">
+      <input id="rep-${o.id}" value="${(o.admin_reply||'').replace(/"/g,'&quot;')}" placeholder="고객 답변 입력...">
+      <button class="btn btn-amber btn-sm" onclick="saveReply('${o.id}')">답변 저장</button>
+    </div>
+    <div class="statusrow">
+      ${o.status==='pending'?`<button class="btn btn-primary btn-sm" onclick="setStatus('${o.id}','confirmed')">배송확정</button>`:''}
+      ${o.status==='confirmed'?`<button class="btn btn-primary btn-sm" onclick="setStatus('${o.id}','delivered')">배송완료</button>`:''}
+      ${o.status!=='cancelled'&&o.status!=='delivered'?`<button class="btn btn-danger btn-sm" onclick="setStatus('${o.id}','cancelled')">주문취소</button>`:''}
+      ${o.status==='cancelled'?`<button class="btn btn-line btn-sm" onclick="delOrder('${o.id}')">삭제</button>`:''}
+    </div>
+  </div>`;
+}
+async function setStatus(id,status){
+  await api('/api/orders/'+id+'/status',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+  notifyStatus(id,status);
+  toast('상태: '+(SK[status]||status)); loadOrders();
+}
+async function ackReq(id){
+  await api('/api/orders/'+id+'/addreq-ack',{method:'PUT'}); toast('확인 처리'); loadOrders();
+}
+async function saveReply(id){
+  const reply=$('#rep-'+id).value;
+  await api('/api/orders/'+id+'/reply',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({reply})});
+  const o=orders.find(x=>x.id===id); notifyReply(o,reply);
+  toast('답변 저장 + 알림 발송'); loadOrders();
+}
+async function delOrder(id){ await api('/api/orders/'+id,{method:'DELETE'}); toast('삭제'); loadOrders(); }
+
+/* GAS 알림 (관리자 단말 직접 호출) */
+function gasSend(payload){
+  const url=settings.gasSmsUrl; if(!url) return;
+  fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)}).catch(()=>{});
+}
+function notifyStatus(id,status){ const o=orders.find(x=>x.id===id); if(o) gasSend({template:'status_'+status,to:o.phone,name:o.name,orderId:id}); }
+function notifyReply(o,reply){ if(o) gasSend({template:'admin_reply',to:o.phone,name:o.name,reply,orderId:o.id}); }
+
+/* ───── 설정 ───── */
+async function loadSettings(){
+  const j=await api('/api/settings'); settings=j.settings||{};
+  const b=(settings.banks&&settings.banks[0])||{};
+  $('#setBank').value=b.bank||''; $('#setHolder').value=b.holder||''; $('#setAccount').value=b.account||'';
+  $('#setAlim').checked=settings.alimtalkEnabled!==false && settings.alimtalkEnabled!=='false';
+  $('#setSms').checked=settings.smsEnabled!==false && settings.smsEnabled!=='false';
+  $('#setAdminPhone').value=settings.adminPhone||'';
+  $('#setGasSms').value=settings.gasSmsUrl||'';
+}
+async function saveSettings(){
+  const payload={ settings:{
+    banks:[{bank:$('#setBank').value,holder:$('#setHolder').value,account:$('#setAccount').value}],
+    alimtalkEnabled:$('#setAlim').checked, smsEnabled:$('#setSms').checked,
+    adminPhone:$('#setAdminPhone').value, gasSmsUrl:$('#setGasSms').value }};
+  const j=await api('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  if(j.success){ settings=payload.settings; toast('설정 저장됨'); } else toast('저장 실패');
+}
+
+/* ───── SSE ───── */
+let deb;
+function connectSSE(){
+  const sse=new EventSource('/api/events');
+  sse.onmessage=(e)=>{ clearTimeout(deb); deb=setTimeout(()=>{
+    if(!$('#tab-orders').classList.contains('hide')) loadOrders();
+  },500); };
+}
+
+/* ───── 부팅 ───── */
+(async function(){
+  $('#menuDate').value=today; $('#orderDate').value=today;
+  await loadSettings();
+  await loadDaily();
+  // 해시(#orders)로 진입 시 주문탭
+  const h=location.hash.slice(1);
+  if(h==='orders'){ tab('orders'); } else { await loadOrders(); updateBadge(); }
+  connectSSE();
+})();
+</script>
+</body>
+</html>

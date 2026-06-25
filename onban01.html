@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>온반 — 주문하기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  body{max-width:480px;margin:0 auto;padding-bottom:90px;background:var(--bg);min-height:100vh}
+  /* 상단바 */
+  .topbar{position:sticky;top:0;z-index:50;background:var(--grad);color:#fff;
+    padding:12px 16px 0;box-shadow:var(--shadow)}
+  .topbar .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:20px}
+  .topbar .brand small{font-weight:400;font-size:12px;opacity:.85;letter-spacing:1px}
+  .tabs{display:flex;gap:4px;margin-top:10px}
+  .tab{flex:1;text-align:center;padding:11px 0;color:#dff3f2;font-weight:700;font-size:14px;
+    border-bottom:3px solid transparent;position:relative}
+  .tab.active{color:#fff;border-bottom-color:var(--amber)}
+  .tab .badge{position:absolute;top:4px;right:18px}
+  /* 날짜 배너 */
+  .datebar{display:flex;align-items:center;justify-content:space-between;
+    padding:12px 16px;background:#fff;border-bottom:1px solid var(--line)}
+  .datebar b{font-size:16px}
+  .refresh{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+  .refresh .cd{font-weight:800;color:var(--teal);min-width:22px;text-align:right}
+  /* 카테고리 */
+  .cats{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;background:#fff;
+    border-bottom:1px solid var(--line);scrollbar-width:none}
+  .cats::-webkit-scrollbar{display:none}
+  .cat{white-space:nowrap;padding:7px 14px;border-radius:999px;background:#eef5f4;
+    color:var(--teal);font-weight:700;font-size:13px}
+  .cat.active{background:var(--teal);color:#fff}
+  /* 메뉴 그리드 */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+  .mcard{background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .mcard .thumb{aspect-ratio:1/1;background:#dceaea center/cover no-repeat;display:grid;place-items:center;font-size:40px;color:#9fc4c3}
+  .mcard .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .mcard .nm{font-weight:700;font-size:15px}
+  .mcard .pr{color:var(--teal);font-weight:800}
+  .mcard .stk{font-size:12px;color:var(--muted)}
+  .mcard .soldout{color:var(--danger);font-weight:700}
+  .mcard .add{margin-top:auto;background:var(--grad);color:#fff;border-radius:10px;padding:9px;font-weight:700;font-size:14px}
+  .mcard .add:disabled{background:#cdd9d8;color:#fff}
+  .childtag{display:inline-block;background:#fff3d6;color:var(--amber-dk);font-size:11px;font-weight:800;padding:1px 7px;border-radius:6px}
+  /* 플로팅 카트 */
+  .floatcart{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;width:calc(100% - 32px);max-width:448px;
+    background:var(--grad);color:#fff;border-radius:14px;padding:15px;font-weight:800;font-size:16px;
+    display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(8,98,102,.35);z-index:60}
+  .floatcart.hidden{display:none}
+  .floatcart .cnt{background:rgba(255,255,255,.25);border-radius:8px;padding:2px 10px;font-size:14px}
+  /* 상세 */
+  .detail{padding:0 0 20px}
+  .detail .hero{aspect-ratio:4/3;background:#dceaea center/cover no-repeat;display:grid;place-items:center;font-size:64px;color:#9fc4c3}
+  .detail .info{padding:18px 18px 0}
+  .detail h2{margin:0}
+  .qtybox{display:flex;align-items:center;gap:14px;margin:18px 0}
+  .qtybtn{width:40px;height:40px;border-radius:12px;background:#eef5f4;color:var(--teal);font-size:22px;font-weight:800}
+  .qtynum{font-size:22px;font-weight:800;min-width:30px;text-align:center}
+  /* 리스트(카트/내역) 공통 */
+  .sec{padding:14px 16px}
+  .sec h2{font-size:18px;margin:4px 0 14px}
+  .lineitem{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .lineitem .nm{flex:1;font-weight:600}
+  .lineitem .stepper{display:flex;align-items:center;gap:8px}
+  .lineitem .stepper button{width:30px;height:30px;border-radius:9px;background:#eef5f4;color:var(--teal);font-size:18px;font-weight:800}
+  .lineitem .lp{font-weight:700;min-width:62px;text-align:right}
+  .lineitem .del{color:var(--danger);font-size:18px;padding:4px}
+  .totrow{display:flex;justify-content:space-between;padding:8px 0;font-size:15px}
+  .totrow.grand{font-size:18px;font-weight:900;border-top:2px solid var(--ink);margin-top:6px;padding-top:12px}
+  .field{margin:12px 0}
+  .field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:5px}
+  .field input,.field select,.field textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px}
+  .field textarea{resize:vertical;min-height:60px}
+  /* 振込案内 teal 카드 */
+  .paycard{background:var(--grad);color:#fff;border-radius:var(--radius);padding:20px;margin:16px}
+  .paycard h3{margin:0 0 14px;font-size:17px}
+  .payrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;
+    border-bottom:1px dashed rgba(255,255,255,.3);font-size:15px}
+  .payrow .lbl{opacity:.85}
+  .payrow .val{font-weight:800}
+  .copybtn{background:rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:9px;width:100%;margin-top:12px;font-weight:700}
+  .payamount{font-size:24px;font-weight:900;text-align:right;margin:14px 0 4px}
+  /* 주문내역 카드 */
+  .ocard{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:14px}
+  .ocard .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .ocard .head .dt{font-size:13px;color:var(--muted)}
+  .reqcard{background:#fff7e6;border:1px solid #f3d99a;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}
+  .reqcard .rl{font-size:12px;font-weight:800;color:var(--amber-dk);margin-bottom:4px}
+  .replybubble{background:#eef5f4;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}
+  .replybubble .rl{font-size:12px;font-weight:800;color:var(--teal);margin-bottom:4px}
+  .ocard .actions{display:flex;gap:8px;margin-top:12px}
+  .ocard .actions .btn{flex:1}
+  .empty{text-align:center;color:var(--muted);padding:60px 20px}
+  .empty .ic{font-size:46px}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">🍱 온반 <small>엄마의 정성처럼 따뜻한 집밥</small></div>
+  <div class="tabs">
+    <div class="tab active" data-view="list" onclick="go('list')">메뉴</div>
+    <div class="tab" data-view="cart" onclick="go('cart')">장바구니<span class="badge hide" id="cartBadge">0</span></div>
+    <div class="tab" data-view="history" onclick="go('history')">주문내역</div>
+  </div>
+</div>
+
+<!-- 메뉴 일람 -->
+<div id="view-list">
+  <div class="datebar">
+    <div><b id="todayLabel">오늘의 메뉴</b></div>
+    <div class="refresh">🔄 자동갱신 <span class="cd" id="cd">10</span>s</div>
+  </div>
+  <div class="cats" id="catTabs"></div>
+  <div class="grid" id="menuGrid"></div>
+  <div class="empty hide" id="menuEmpty"><div class="ic">🍽️</div><p>오늘 등록된 메뉴가 없습니다.</p></div>
+</div>
+
+<!-- 상세 -->
+<div id="view-detail" class="hide">
+  <div class="detail">
+    <div class="hero" id="dHero">🍲</div>
+    <div class="info">
+      <h2 id="dName"></h2>
+      <p id="dCat" style="color:var(--muted);margin:4px 0"></p>
+      <p id="dPrice" style="color:var(--teal);font-weight:800;font-size:18px"></p>
+      <p id="dStock" style="font-size:13px;color:var(--muted)"></p>
+      <div class="qtybox">
+        <button class="qtybtn" onclick="dQty(-1)">−</button>
+        <span class="qtynum" id="dQtyNum">1</span>
+        <button class="qtybtn" onclick="dQty(1)">+</button>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="addFromDetail()">장바구니에 담기</button>
+      <button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="go('list')">← 메뉴로</button>
+    </div>
+  </div>
+</div>
+
+<!-- 장바구니 -->
+<div id="view-cart" class="hide">
+  <div class="sec">
+    <h2>장바구니</h2>
+    <div id="cartItems"></div>
+    <div class="empty hide" id="cartEmpty"><div class="ic">🛒</div><p>장바구니가 비어 있습니다.</p></div>
+    <div id="cartTotals"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:16px" id="toOrderBtn" onclick="go('payment')">주문하기</button>
+  </div>
+</div>
+
+<!-- 주문자정보 + 振込案内 -->
+<div id="view-payment" class="hide">
+  <div class="sec" id="payForm">
+    <h2>주문자 정보</h2>
+    <div class="field"><label>성함</label><input id="oName" placeholder="홍길동"></div>
+    <div class="field"><label>연락처</label><input id="oPhone" placeholder="010-0000-0000" inputmode="numeric"></div>
+    <div class="field"><label>수령 방법</label>
+      <select id="oMemo" onchange="recalc()">
+        <option value="매장픽업">매장픽업 (배송료 없음)</option>
+        <option value="현관앞">현관앞</option>
+        <option value="경비실">경비실</option>
+        <option value="택배보관함">택배보관함</option>
+        <option value="현관에서 직접수령">현관에서 직접수령</option>
+      </select>
+    </div>
+    <div class="field" id="addrField"><label>주소</label><input id="oAddr" placeholder="배송 받을 주소"></div>
+    <div class="field"><label>추가 요청사항 (선택)</label><textarea id="oReq" placeholder="예) 4시쯤 도착 예정입니다"></textarea></div>
+    <div id="payTotals" class="card" style="padding:14px;margin-top:8px"></div>
+    <p id="minWarn" class="hide" style="color:var(--danger);font-size:13px;margin:10px 2px">
+      ⚠️ 매장픽업 외에는 상품합계 2만원 이상부터 주문 가능합니다.</p>
+    <button class="btn btn-primary" style="width:100%;margin-top:14px" id="confirmBtn" onclick="placeOrder()">주문 확정</button>
+  </div>
+
+  <div id="payDone" class="hide">
+    <div class="paycard">
+      <h3>💳 계좌이체 안내</h3>
+      <div id="bankRows"></div>
+      <button class="copybtn" onclick="copyAccount()">계좌번호 복사</button>
+      <div class="payamount" id="payAmount"></div>
+      <div style="opacity:.85;font-size:13px;text-align:right">입금 후 확정됩니다</div>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-size:13px;padding:0 16px">
+      입금자명은 주문자 성함으로 부탁드립니다.</p>
+    <div class="sec">
+      <button class="btn btn-amber" style="width:100%" onclick="go('history')">주문내역 보기</button>
+      <button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="resetToHome()">홈으로</button>
+    </div>
+  </div>
+</div>
+
+<!-- 주문내역 -->
+<div id="view-history" class="hide">
+  <div class="sec">
+    <h2>주문내역</h2>
+    <div id="historyList"></div>
+    <div class="empty hide" id="historyEmpty"><div class="ic">📭</div><p>주문내역이 없습니다.</p></div>
+  </div>
+</div>
+
+<div class="floatcart hidden" id="floatCart" onclick="go('cart')">
+  <span>장바구니 <span class="cnt" id="fcCnt">0개</span></span>
+  <span id="fcTotal">0원</span>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ──────────────── 상태 ──────────────── */
+const PICKUP = '매장픽업';
+const DELIVERY_FEE = 1;        // 천원 단위 (§3.1)
+const FEE_THRESHOLD = 20;      // 상품합계 20천원 이상
+const today = new Date(Date.now()+9*3600*1000).toISOString().slice(0,10);
+
+let deviceId = localStorage.getItem('onban_device_id');
+if(!deviceId){ deviceId = crypto.randomUUID(); localStorage.setItem('onban_device_id', deviceId); }
+
+let menus = [];            // 일별 메뉴
+let cart = [];             // [{name,price,qty,img_url}]
+let curCat = '전체';
+let detailItem = null, detailQty = 1;
+let settings = {};
+let lastOrder = null;
+
+const $ = s => document.querySelector(s);
+const fmt = t => (Math.round(t*1000)).toLocaleString()+'원';   // 천원→원 표시
+const api = (p,o)=>fetch(p,o).then(r=>r.json());
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),1800); }
+
+/* ──────────────── 라우팅 ──────────────── */
+function go(view){
+  location.hash = view;
+}
+function render(){
+  const view = (location.hash.slice(1)||'list');
+  document.querySelectorAll('[id^=view-]').forEach(v=>v.classList.add('hide'));
+  ($('#view-'+view)||$('#view-list')).classList.remove('hide');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.view===view));
+  $('#floatCart').classList.toggle('hidden', view!=='list' || cart.length===0);
+  if(view==='cart') renderCart();
+  if(view==='payment') renderPayment();
+  if(view==='history') loadHistory();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', render);
+
+/* ──────────────── 메뉴 로드 ──────────────── */
+async function loadMenu(){
+  try{
+    const j = await api('/api/menu/'+today);
+    menus = (j.menus||[]).map(m=>({...m, price:Number(m.price)}));
+    renderCats(); renderGrid();
+  }catch(e){ toast('메뉴를 불러오지 못했습니다'); }
+}
+function renderCats(){
+  const cats = ['전체', ...[...new Set(menus.map(m=>m.cat).filter(Boolean))]];
+  $('#catTabs').innerHTML = cats.map(c=>
+    `<div class="cat ${c===curCat?'active':''}" onclick="setCat('${c}')">${c}</div>`).join('');
+}
+function setCat(c){ curCat=c; renderCats(); renderGrid(); }
+function renderGrid(){
+  const list = curCat==='전체' ? menus : menus.filter(m=>m.cat===curCat);
+  $('#menuEmpty').classList.toggle('hide', list.length>0);
+  $('#menuGrid').innerHTML = list.map(m=>{
+    const sold = m.stock<=0;
+    const thumb = m.img_url ? `style="background-image:url('${m.img_url}')"` : '';
+    return `<div class="mcard">
+      <div class="thumb" ${thumb}>${m.img_url?'':'🍲'}</div>
+      <div class="body">
+        <div class="nm">${m.name} ${m.child?'<span class="childtag">아이반찬</span>':''}</div>
+        <div class="pr">${fmt(m.price)}</div>
+        <div class="stk ${sold?'soldout':''}">${sold?'품절':'재고 '+m.stock+'개'}</div>
+        <button class="add" ${sold?'disabled':''} onclick="quickAdd('${enc(m.name)}')">${sold?'품절':'＋ 담기'}</button>
+      </div></div>`;
+  }).join('');
+}
+const enc = s => s.replace(/'/g,"\\'");
+
+/* ──────────────── 상세 ──────────────── */
+function openDetail(name){
+  detailItem = menus.find(m=>m.name===name); if(!detailItem) return;
+  detailQty = 1;
+  $('#dName').textContent = detailItem.name;
+  $('#dCat').textContent = detailItem.cat||'';
+  $('#dPrice').textContent = fmt(detailItem.price);
+  $('#dStock').textContent = detailItem.stock>0?('재고 '+detailItem.stock+'개'):'품절';
+  $('#dHero').style.backgroundImage = detailItem.img_url?`url('${detailItem.img_url}')`:'';
+  $('#dHero').textContent = detailItem.img_url?'':'🍲';
+  $('#dQtyNum').textContent = 1;
+  go('detail');
+}
+function dQty(d){ detailQty=Math.max(1,Math.min((detailItem.stock||99),detailQty+d)); $('#dQtyNum').textContent=detailQty; }
+function addFromDetail(){ addToCart(detailItem, detailQty); go('list'); }
+
+/* ──────────────── 카트 ──────────────── */
+function quickAdd(name){ const m=menus.find(x=>x.name===name); if(m) addToCart(m,1); }
+function addToCart(m, qty){
+  const ex = cart.find(c=>c.name===m.name);
+  if(ex){ ex.qty=Math.min((m.stock||99), ex.qty+qty); }
+  else cart.push({name:m.name, price:Number(m.price), qty, img_url:m.img_url});
+  saveCart(); updateFloat(); toast(m.name+' 담았습니다');
+}
+function saveCart(){ localStorage.setItem('onban_cart', JSON.stringify(cart)); }
+function loadCart(){ try{ cart=JSON.parse(localStorage.getItem('onban_cart')||'[]'); }catch(_){ cart=[]; } }
+function cartSubtotal(){ return cart.reduce((s,c)=>s+c.price*c.qty,0); }
+function cartCount(){ return cart.reduce((s,c)=>s+c.qty,0); }
+function deliveryFee(memo, subtotal){
+  return (memo!==PICKUP && subtotal>=FEE_THRESHOLD) ? DELIVERY_FEE : 0;
+}
+function updateFloat(){
+  const n=cartCount();
+  $('#fcCnt').textContent=n+'개'; $('#fcTotal').textContent=fmt(cartSubtotal());
+  const b=$('#cartBadge'); b.textContent=n; b.classList.toggle('hide', n===0);
+  $('#floatCart').classList.toggle('hidden', (location.hash.slice(1)||'list')!=='list' || n===0);
+}
+function renderCart(){
+  $('#cartEmpty').classList.toggle('hide', cart.length>0);
+  $('#toOrderBtn').disabled = cart.length===0;
+  $('#cartItems').innerHTML = cart.map((c,i)=>`
+    <div class="lineitem">
+      <span class="nm">${c.name}</span>
+      <span class="stepper">
+        <button onclick="cartQty(${i},-1)">−</button><b>${c.qty}</b>
+        <button onclick="cartQty(${i},1)">＋</button>
+      </span>
+      <span class="lp">${fmt(c.price*c.qty)}</span>
+      <button class="del" onclick="cartDel(${i})">✕</button>
+    </div>`).join('');
+  const sub=cartSubtotal();
+  $('#cartTotals').innerHTML = cart.length?`
+    <div class="totrow"><span>상품합계</span><span>${fmt(sub)}</span></div>
+    <div class="totrow grand"><span>합계</span><span>${fmt(sub)}</span></div>
+    <p style="color:var(--muted);font-size:12px">※ 배송료는 수령방법 선택 후 계산됩니다</p>`:'';
+}
+function cartQty(i,d){ const m=menus.find(x=>x.name===cart[i].name); const max=m?m.stock:99;
+  cart[i].qty=Math.max(1,Math.min(max,cart[i].qty+d)); saveCart(); renderCart(); updateFloat(); }
+function cartDel(i){ cart.splice(i,1); saveCart(); renderCart(); updateFloat(); }
+
+/* ──────────────── 주문/결제 ──────────────── */
+function renderPayment(){
+  $('#payForm').classList.remove('hide'); $('#payDone').classList.add('hide');
+  recalc();
+}
+function recalc(){
+  const memo=$('#oMemo').value, sub=cartSubtotal(), fee=deliveryFee(memo,sub), total=sub+fee;
+  $('#addrField').style.display = memo===PICKUP?'none':'block';
+  const blocked = memo!==PICKUP && sub<FEE_THRESHOLD;   // 2만원 미만 제약
+  $('#minWarn').classList.toggle('hide', !blocked);
+  $('#confirmBtn').disabled = blocked || cart.length===0;
+  $('#payTotals').innerHTML = `
+    <div class="totrow"><span>상품합계</span><span>${fmt(sub)}</span></div>
+    ${fee?`<div class="totrow"><span>배송료</span><span>+${fmt(fee)}</span></div>`:''}
+    <div class="totrow grand"><span>총 결제금액</span><span>${fmt(total)}</span></div>`;
+}
+async function placeOrder(){
+  const name=$('#oName').value.trim(), phone=$('#oPhone').value.trim(), memo=$('#oMemo').value;
+  const addr=$('#oAddr').value.trim(), req=$('#oReq').value.trim();
+  if(!name||!phone){ toast('성함과 연락처를 입력해주세요'); return; }
+  if(memo!==PICKUP && !addr){ toast('주소를 입력해주세요'); return; }
+  const sub=cartSubtotal(), fee=deliveryFee(memo,sub), total=sub+fee;
+  if(memo!==PICKUP && sub<FEE_THRESHOLD){ toast('2만원 이상부터 배송 가능합니다'); return; }
+
+  $('#confirmBtn').disabled=true;
+  const body={ date:today, name, phone, addr, memo,
+    items:cart.map(c=>({name:c.name,qty:c.qty,price:c.price})),
+    total, additionalRequest:req, deviceId };
+  try{
+    const j=await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(j.success===false && j.soldOut){
+      toast('품절된 메뉴: '+j.soldOut.join(', ')); $('#confirmBtn').disabled=false; await loadMenu(); return;
+    }
+    if(!j.success){ toast('주문 실패'); $('#confirmBtn').disabled=false; return; }
+    lastOrder={...body, id:j.id};
+    // 고객정보 등록 + 알림톡(고객단말→GAS)
+    api('/api/customers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date:today,name,phone,addr,memo})}).catch(()=>{});
+    notifyOrder(lastOrder);
+    cart=[]; saveCart(); updateFloat();
+    showPaymentInfo(total);
+  }catch(e){ toast('주문 중 오류'); $('#confirmBtn').disabled=false; }
+}
+function showPaymentInfo(total){
+  $('#payForm').classList.add('hide'); $('#payDone').classList.remove('hide');
+  const banks = settings.banks || [{bank:'국민은행',holder:'온반',account:'000000-00-000000'}];
+  const b = banks[0]||{};
+  window._copyAcc = b.account||'';
+  $('#bankRows').innerHTML = `
+    <div class="payrow"><span class="lbl">은행</span><span class="val">${b.bank||''}</span></div>
+    <div class="payrow"><span class="lbl">예금주</span><span class="val">${b.holder||''}</span></div>
+    <div class="payrow"><span class="lbl">계좌번호</span><span class="val">${b.account||''}</span></div>`;
+  $('#payAmount').textContent='입금액 '+fmt(total);
+}
+function copyAccount(){ navigator.clipboard?.writeText((window._copyAcc||'').replace(/[^0-9]/g,'')); toast('계좌번호를 복사했습니다'); }
+function resetToHome(){ location.href='index.html'; }
+
+/* GAS 알림톡/SMS (고객단말 직접 호출 — §3.5). GAS_URL 미설정 시 스킵 */
+function notifyOrder(o){
+  const url = settings.gasSmsUrl;
+  if(!url) return;
+  const payload={template:'order_received', to:o.phone, name:o.name, total:o.total,
+    items:o.items, orderId:o.id, isReorder:!!o.isReorder};
+  fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)}).catch(()=>{});
+}
+
+/* ──────────────── 주문내역 ──────────────── */
+async function loadHistory(){
+  try{
+    const j=await api('/api/orders?deviceId='+encodeURIComponent(deviceId));
+    const orders=j.orders||[];
+    $('#historyEmpty').classList.toggle('hide', orders.length>0);
+    $('#historyList').innerHTML = orders.map(renderOrderCard).join('');
+  }catch(e){ toast('주문내역 로드 실패'); }
+}
+const STATUS_KO={pending:'접수중',confirmed:'배송확정',delivered:'배송완료',cancelled:'취소됨'};
+function renderOrderCard(o){
+  const items=Array.isArray(o.items)?o.items:[];
+  const sub=items.reduce((s,it)=>s+Number(it.price)*it.qty,0);
+  const fee=Number(o.total)-sub;
+  const editable = o.status==='pending';
+  const rows=items.map((it,idx)=>`
+    <div class="lineitem">
+      <span class="nm">${it.name}</span>
+      ${editable?`<span class="stepper">
+        <button onclick="hQty('${o.id}',${idx},-1)">−</button><b>${it.qty}</b>
+        <button onclick="hQty('${o.id}',${idx},1)">＋</button></span>`:`<b>${it.qty}개</b>`}
+      <span class="lp">${fmt(it.price*it.qty)}</span>
+      ${editable?`<button class="del" onclick="hDel('${o.id}',${idx})">✕</button>`:''}
+    </div>`).join('');
+  let actions='';
+  if(o.status==='pending') actions=`
+    <button class="btn btn-danger btn-sm" onclick="cancelOrder('${o.id}')">주문취소</button>
+    <button class="btn btn-amber btn-sm" onclick="reorder('${o.id}')">재주문</button>`;
+  else if(o.status==='cancelled') actions=`<button class="btn btn-line btn-sm" onclick="deleteOrder('${o.id}')">삭제</button>`;
+  return `<div class="ocard" id="oc-${o.id}">
+    <div class="head">
+      <span class="dt">${(o.date||'').slice(5)} ${o.time||''}</span>
+      <span class="pill pill-${o.status}">${STATUS_KO[o.status]||o.status}</span>
+    </div>
+    ${rows}
+    ${fee>0?`<div class="totrow"><span>배송료</span><span>+${fmt(fee)}</span></div>`:''}
+    <div class="totrow grand"><span>합계</span><span>${fmt(o.total)}</span></div>
+    ${editable?`<div class="field" style="margin:10px 0 0">
+      <label>수령 방법</label>
+      <div style="display:flex;gap:8px">
+        <select id="memo-${o.id}" style="flex:1;padding:10px;border:1.5px solid var(--line);border-radius:10px">
+          ${['매장픽업','현관앞','경비실','택배보관함','현관에서 직접수령'].map(m=>`<option ${m===o.memo?'selected':''}>${m}</option>`).join('')}
+        </select>
+        <button class="btn btn-ghost btn-sm" onclick="saveMemo('${o.id}')">저장</button>
+      </div></div>`:`<div class="totrow"><span>수령</span><span>${o.memo||''}</span></div>`}
+    <div class="reqcard">
+      <div class="rl">📝 추가 요청사항</div>
+      ${editable?`<div style="display:flex;gap:8px;align-items:center">
+        <input id="req-${o.id}" value="${(o.additional_request||'').replace(/"/g,'&quot;')}" placeholder="요청사항 입력"
+          style="flex:1;padding:9px;border:1.5px solid #f3d99a;border-radius:9px;background:#fff">
+        <button class="btn btn-amber btn-sm" onclick="saveReq('${o.id}')">✏️</button></div>`
+       :`<div>${o.additional_request||'-'}</div>`}
+    </div>
+    ${o.admin_reply?`<div class="replybubble"><div class="rl">💬 온반 답변</div><div>${o.admin_reply}</div></div>`:''}
+    ${actions?`<div class="actions">${actions}</div>`:''}
+  </div>`;
+}
+async function hQty(id,idx,d){
+  const j=await api('/api/orders?deviceId='+encodeURIComponent(deviceId));
+  const o=(j.orders||[]).find(x=>x.id===id); if(!o) return;
+  let items=Array.isArray(o.items)?o.items:[]; items[idx].qty=Math.max(1,items[idx].qty+d);
+  await reorderWith(o, items);   // 수량변경 = 편집 후 재주문(원주문 보존)
+}
+async function hDel(id,idx){
+  const j=await api('/api/orders?deviceId='+encodeURIComponent(deviceId));
+  const o=(j.orders||[]).find(x=>x.id===id); if(!o) return;
+  let items=Array.isArray(o.items)?o.items:[]; items.splice(idx,1);
+  if(!items.length){ toast('최소 1개 이상이어야 합니다'); return; }
+  await reorderWith(o, items);
+}
+async function saveMemo(id){
+  await api('/api/orders/'+id+'/memo',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({memo:$('#memo-'+id).value})});
+  toast('수령방법 저장'); loadHistory();
+}
+async function saveReq(id){
+  await api('/api/orders/'+id+'/request',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({additionalRequest:$('#req-'+id).value})});
+  toast('요청사항 저장'); loadHistory();
+}
+async function cancelOrder(id){
+  await api('/api/orders/'+id+'/status',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'cancelled'})});
+  toast('주문을 취소했습니다'); loadHistory();
+}
+async function deleteOrder(id){
+  await api('/api/orders/'+id,{method:'DELETE'}); toast('삭제했습니다'); loadHistory();
+}
+/* 재주문: 편집값으로 신규 주문 생성 + 원주문 취소 (§3.2) */
+async function reorder(id){
+  const j=await api('/api/orders?deviceId='+encodeURIComponent(deviceId));
+  const o=(j.orders||[]).find(x=>x.id===id); if(!o) return;
+  await reorderWith(o, Array.isArray(o.items)?o.items:[]);
+}
+async function reorderWith(o, items){
+  const memo = ($('#memo-'+o.id)?.value) || o.memo;
+  const req = ($('#req-'+o.id)?.value) ?? (o.additional_request||'');
+  const sub = items.reduce((s,it)=>s+Number(it.price)*it.qty,0);
+  const fee = deliveryFee(memo, sub);
+  if(memo!==PICKUP && sub<FEE_THRESHOLD){ toast('매장픽업 외에는 2만원 이상만 가능합니다'); return; }
+  const body={ date:o.date, name:o.name, phone:o.phone, addr:o.addr, memo,
+    items:items.map(it=>({name:it.name,qty:it.qty,price:Number(it.price)})),
+    total:sub+fee, additionalRequest:req, deviceId, isReorder:true };
+  const nj=await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(nj.success===false && nj.soldOut){ toast('품절: '+nj.soldOut.join(', ')); return; }
+  if(!nj.success){ toast('재주문 실패'); return; }
+  await api('/api/orders/'+o.id+'/status',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'cancelled'})});
+  notifyOrder({...body,id:nj.id});
+  toast('재주문이 접수되었습니다'); loadHistory();
+}
+
+/* ──────────────── SSE + 자동갱신 카운트다운 ──────────────── */
+let sse, debTimer, cd=10;
+function connectSSE(){
+  sse=new EventSource('/api/events');
+  sse.onmessage=(e)=>{
+    let d; try{ d=JSON.parse(e.data); }catch(_){ return; }
+    clearTimeout(debTimer);
+    debTimer=setTimeout(()=>{                       // 500ms 디바운스 (§3.4)
+      const v=location.hash.slice(1)||'list';
+      if(d.type==='menu'){ loadMenu(); }
+      if(['order_status','order_reply','order_memo','order_new'].includes(d.type) && v==='history'){ loadHistory(); }
+    },500);
+  };
+  sse.onerror=()=>{ /* 5s 자동재접속(서버 retry) */ };
+}
+function tickCountdown(){
+  cd--; if(cd<=0){ cd=10; loadMenu(); }
+  const el=$('#cd'); if(el) el.textContent=cd;
+}
+
+/* 메뉴 카드 클릭 → 상세 (위임) */
+$('#menuGrid').addEventListener('click',(e)=>{
+  const card=e.target.closest('.mcard'); if(!card||e.target.classList.contains('add')) return;
+  const nm=card.querySelector('.nm').childNodes[0].textContent.trim(); openDetail(nm);
+});
+
+/* ──────────────── 부팅 ──────────────── */
+(async function init(){
+  loadCart(); updateFloat();
+  try{ const s=await api('/api/settings'); settings=s.settings||{}; }catch(_){}
+  $('#todayLabel').textContent='오늘의 메뉴 · '+today.slice(5).replace('-','/');
+  await loadMenu();
+  render();
+  connectSSE();
+  setInterval(tickCountdown,1000);
+  api('/api/log',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:'customer',ref:document.referrer})}).catch(()=>{});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+/* 온반 공통 테마 — 설계서 §6.2 디자인 가이드라인
+   teal #086266 ↔ #9adcda 그라데이션, 액센트 amber #E9A826, Noto Sans KR, 라이트모드 고정 */
+:root{
+  --teal:#086266; --teal-2:#0a7a7f; --teal-lt:#9adcda;
+  --amber:#E9A826; --amber-dk:#c98e16;
+  --ink:#1a2b2b; --muted:#5f7475; --line:#e2eceb;
+  --bg:#f4f8f7; --card:#ffffff; --danger:#d2483f; --ok:#2e9d5b;
+  --radius:16px; --shadow:0 4px 18px rgba(8,98,102,.10);
+  --grad:linear-gradient(135deg,var(--teal) 0%,var(--teal-lt) 100%);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Noto Sans KR',system-ui,-apple-system,sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit;font-size:15px}
+a{color:inherit;text-decoration:none}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:11px 16px;border-radius:12px;font-weight:700;font-size:15px;transition:.15s}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:var(--shadow)}
+.btn-primary:active{filter:brightness(.95)}
+.btn-amber{background:var(--amber);color:#3a2a00}
+.btn-ghost{background:#eef5f4;color:var(--teal)}
+.btn-danger{background:#fde8e6;color:var(--danger)}
+.btn-line{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-sm{padding:7px 11px;font-size:13px;border-radius:9px}
+
+.badge{display:inline-flex;align-items:center;justify-content:center;
+  min-width:20px;height:20px;padding:0 6px;border-radius:10px;
+  background:var(--amber);color:#3a2a00;font-size:12px;font-weight:800}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill-pending{background:#fff3d6;color:var(--amber-dk)}
+.pill-confirmed{background:#e1f0ff;color:#1d6fd0}
+.pill-delivered{background:#e3f6ea;color:var(--ok)}
+.pill-cancelled{background:#f1f1f1;color:#999}
+
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* 토스트 */
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);
+  background:#1a2b2b;color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:9999;max-width:88%}
+#toast.show{opacity:.96;transform:translateX(-50%) translateY(0)}
+
+/* 모달 */
+.modal-bg{position:fixed;inset:0;background:rgba(10,30,30,.5);display:none;
+  align-items:center;justify-content:center;z-index:9000;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:18px;padding:24px;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal h3{margin:0 0 12px}

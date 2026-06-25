@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>온반 — 엄마의 정성</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  /* SCR-001 포털 — 검은 표지 + 도선 카드 3종 */
+  body{background:#0c1313}
+  .wrap{max-width:920px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+  .cover{padding:64px 24px 40px;text-align:center;color:#fff}
+  .logo{font-size:52px;font-weight:900;letter-spacing:-1px;
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .logo small{display:block;font-size:15px;font-weight:500;color:#9adcda;letter-spacing:4px;margin-top:6px}
+  .slogan{margin-top:18px;font-size:16px;color:#c8d6d5;font-weight:400}
+  .cards{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;
+    padding:8px 24px 48px;align-content:start}
+  .nav-card{background:#16201f;border:1px solid #21302f;border-radius:20px;padding:30px 20px;
+    text-align:center;color:#fff;transition:.18s;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .nav-card:active{transform:scale(.97)}
+  .nav-card .ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:var(--grad)}
+  .nav-card.admin .ic{background:linear-gradient(135deg,#E9A826,#f4cd6a)}
+  .nav-card h3{margin:0;font-size:18px;font-weight:800}
+  .nav-card p{margin:0;font-size:13px;color:#90a3a2}
+  .lock{font-size:11px;color:#6f8281;margin-top:4px}
+  .foot{text-align:center;color:#4d5e5d;font-size:12px;padding:0 0 28px}
+  @media(max-width:640px){
+    .cards{grid-template-columns:1fr}
+    .logo{font-size:42px}
+    .cover{padding:44px 20px 28px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="cover">
+    <div class="logo">온반<small>O N B A N</small></div>
+    <div class="slogan">엄마의 정성처럼 따뜻한 집밥 반찬</div>
+  </div>
+
+  <div class="cards">
+    <button class="nav-card admin" onclick="gate('menu-manager.html')">
+      <div class="ic">⚙️</div>
+      <h3>관리자 메뉴</h3>
+      <p>메뉴·재고 등록</p>
+      <span class="lock">🔒 비밀번호 필요</span>
+    </button>
+    <button class="nav-card" onclick="location.href='onban01.html'">
+      <div class="ic">🍱</div>
+      <h3>고객 메뉴</h3>
+      <p>주문하러 가기</p>
+      <span class="lock">&nbsp;</span>
+    </button>
+    <button class="nav-card admin" onclick="gate('menu-manager.html#orders')">
+      <div class="ic">📋</div>
+      <h3>주문 관리</h3>
+      <p>접수·배송·완료</p>
+      <span class="lock">🔒 비밀번호 필요</span>
+    </button>
+  </div>
+
+  <div class="foot">© 온반 Onban · 감성소프트웨어</div>
+</div>
+
+<!-- PW 모달 -->
+<div class="modal-bg" id="pwModal">
+  <div class="modal">
+    <h3>관리자 인증</h3>
+    <input id="pwInput" type="password" placeholder="비밀번호" autocomplete="off"
+      style="width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px"
+      onkeydown="if(event.key==='Enter')doAuth()">
+    <p id="pwErr" style="color:var(--danger);font-size:13px;margin:8px 2px 0;display:none">비밀번호가 올바르지 않습니다.</p>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closePw()">취소</button>
+      <button class="btn btn-primary" style="flex:1" onclick="doAuth()">확인</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let pendingTarget = null;
+
+function gate(target){
+  // sessionStorage 인증 게이트 — 이미 인증되어 있으면 통과
+  if(sessionStorage.getItem('onban_admin')==='1'){ location.href = target; return; }
+  pendingTarget = target;
+  document.getElementById('pwErr').style.display='none';
+  document.getElementById('pwInput').value='';
+  document.getElementById('pwModal').classList.add('show');
+  setTimeout(()=>document.getElementById('pwInput').focus(),100);
+}
+function closePw(){ document.getElementById('pwModal').classList.remove('show'); }
+
+async function doAuth(){
+  const pw = document.getElementById('pwInput').value;
+  try{
+    const r = await fetch('/api/admin/auth',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({pw})});
+    const j = await r.json();
+    if(j.success){
+      sessionStorage.setItem('onban_admin','1');
+      location.href = pendingTarget;
+    }else{
+      document.getElementById('pwErr').style.display='block';
+    }
+  }catch(e){
+    document.getElementById('pwErr').style.display='block';
+  }
+}
+
+// 접근 로그
+fetch('/api/log',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({page:'portal',ref:document.referrer})}).catch(()=>{});
+</script>
+</body>
+</html>
