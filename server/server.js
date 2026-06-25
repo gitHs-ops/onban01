@@ -24,8 +24,10 @@ function buildDbConfig() {
     dateStrings: ['DATE'],
     charset: 'utf8mb4_general_ci',
   };
-  if (process.env.MYSQL_URL) {
-    const u = new URL(process.env.MYSQL_URL);
+  // MYSQL_URL(표준) 또는 MYSQLURL(구 Food01 호환) 둘 다 허용
+  const dbUrl = process.env.MYSQL_URL || process.env.MYSQLURL;
+  if (dbUrl) {
+    const u = new URL(dbUrl);
     return {
       ...base,
       host: u.hostname,
