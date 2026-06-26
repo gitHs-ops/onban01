@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>온반 — 관리자</title>
+<title>オンバン — 管理者</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/theme.css">
 <style>
-  body{max-width:1000px;margin:0 auto;background:var(--bg);min-height:100vh;padding-bottom:40px}
+  body{max-width:1000px;margin:0 auto;background:var(--bg);min-height:100vh;padding-bottom:40px;
+    font-family:'Noto Sans JP','Noto Sans KR',system-ui,sans-serif}
   .topbar{position:sticky;top:0;z-index:50;background:var(--grad);color:#fff;padding:14px 20px 0;box-shadow:var(--shadow)}
   .topbar .brand{display:flex;align-items:center;justify-content:space-between}
   .topbar .brand b{font-size:20px;font-weight:900}
@@ -24,14 +25,14 @@
   .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
   input,select,textarea{padding:10px;border:1.5px solid var(--line);border-radius:10px;font-size:14px}
   textarea{resize:vertical}
-  /* 메뉴 등록 테이블 */
+  /* メニュー登録テーブル */
   table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
   th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
   th{background:#eef5f4;color:var(--teal);font-weight:800;font-size:13px}
   td input,td select{width:100%;padding:7px;border:1px solid var(--line)}
   td.tight{width:64px} td.num input{text-align:right}
   .delrow{color:var(--danger);font-weight:800;cursor:pointer}
-  /* 주문 카드 */
+  /* 注文カード */
   .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
   .fbtn{padding:8px 14px;border-radius:999px;background:#eef5f4;color:var(--teal);font-weight:700;font-size:13px}
   .fbtn.active{background:var(--teal);color:#fff}
@@ -56,86 +57,86 @@
 
 <div class="topbar">
   <div class="brand">
-    <b>⚙️ 온반 관리자</b>
-    <button class="out" onclick="logout()">로그아웃</button>
+    <b>⚙️ オンバン管理者</b>
+    <button class="out" onclick="logout()">ログアウト</button>
   </div>
   <div class="tabs">
-    <div class="tab active" data-tab="menu" onclick="tab('menu')">메뉴 등록</div>
-    <div class="tab" data-tab="orders" onclick="tab('orders')">주문 관리<span class="badge hide" id="ordBadge">0</span></div>
-    <div class="tab" data-tab="settings" onclick="tab('settings')">설정</div>
+    <div class="tab active" data-tab="menu" onclick="tab('menu')">メニュー登録</div>
+    <div class="tab" data-tab="orders" onclick="tab('orders')">注文管理<span class="badge hide" id="ordBadge">0</span></div>
+    <div class="tab" data-tab="settings" onclick="tab('settings')">設定</div>
   </div>
 </div>
 
-<!-- 메뉴 등록 -->
+<!-- メニュー登録 -->
 <div class="panel" id="tab-menu">
-  <h2>일별 메뉴 / 재고 등록</h2>
+  <h2>日別メニュー / 在庫登録</h2>
   <div class="toolbar">
-    <label>날짜 <input type="date" id="menuDate" onchange="loadDaily()"></label>
-    <button class="btn btn-ghost btn-sm" onclick="addMenuRow()">＋ 행 추가</button>
-    <button class="btn btn-line btn-sm" onclick="loadFromMaster()">사전에서 불러오기</button>
-    <button class="btn btn-primary btn-sm" onclick="saveDaily()">저장</button>
+    <label>日付 <input type="date" id="menuDate" onchange="loadDaily()"></label>
+    <button class="btn btn-ghost btn-sm" onclick="addMenuRow()">＋ 行追加</button>
+    <button class="btn btn-line btn-sm" onclick="loadFromMaster()">辞書から取込</button>
+    <button class="btn btn-primary btn-sm" onclick="saveDaily()">保存</button>
   </div>
   <table>
     <thead><tr>
-      <th>메뉴명</th><th class="tight">카테고리</th><th class="tight">가격(천원)</th>
-      <th class="tight">재고</th><th class="tight">아이</th><th>사진 URL</th><th></th>
+      <th>メニュー名</th><th class="tight">カテゴリ</th><th class="tight">価格(千W)</th>
+      <th class="tight">在庫</th><th class="tight">子供</th><th>写真URL</th><th></th>
     </tr></thead>
     <tbody id="menuRows"></tbody>
   </table>
   <div class="kakao" id="kakaoText"></div>
-  <button class="btn btn-amber btn-sm" style="margin-top:10px" onclick="copyKakao()">카카오 발송문 복사</button>
+  <button class="btn btn-amber btn-sm" style="margin-top:10px" onclick="copyKakao()">カカオ発送文をコピー</button>
 </div>
 
-<!-- 주문 관리 -->
+<!-- 注文管理 -->
 <div class="panel hide" id="tab-orders">
   <div class="toolbar">
-    <label>날짜 <input type="date" id="orderDate" onchange="loadOrders()"></label>
-    <button class="btn btn-ghost btn-sm" onclick="loadOrders()">새로고침</button>
+    <label>日付 <input type="date" id="orderDate" onchange="loadOrders()"></label>
+    <button class="btn btn-ghost btn-sm" onclick="loadOrders()">更新</button>
   </div>
   <div class="filters" id="filters">
-    <button class="fbtn active" data-f="all" onclick="setFilter('all')">전체</button>
-    <button class="fbtn" data-f="pending" onclick="setFilter('pending')">접수</button>
-    <button class="fbtn" data-f="confirmed" onclick="setFilter('confirmed')">배송확정</button>
-    <button class="fbtn" data-f="delivered" onclick="setFilter('delivered')">완료</button>
-    <button class="fbtn" data-f="cancelled" onclick="setFilter('cancelled')">취소</button>
+    <button class="fbtn active" data-f="all" onclick="setFilter('all')">全体</button>
+    <button class="fbtn" data-f="pending" onclick="setFilter('pending')">受付</button>
+    <button class="fbtn" data-f="confirmed" onclick="setFilter('confirmed')">配送確定</button>
+    <button class="fbtn" data-f="delivered" onclick="setFilter('delivered')">完了</button>
+    <button class="fbtn" data-f="cancelled" onclick="setFilter('cancelled')">取消</button>
   </div>
   <div id="orderList"></div>
-  <div class="empty hide" id="orderEmpty" style="text-align:center;color:var(--muted);padding:50px"><div style="font-size:42px">📋</div><p>주문이 없습니다.</p></div>
+  <div class="empty hide" id="orderEmpty" style="text-align:center;color:var(--muted);padding:50px"><div style="font-size:42px">📋</div><p>注文がありません。</p></div>
 </div>
 
-<!-- 설정 -->
+<!-- 設定 -->
 <div class="panel hide" id="tab-settings">
-  <h2>설정</h2>
+  <h2>設定</h2>
   <div class="card" style="padding:16px;max-width:520px">
-    <h3 style="margin-top:0">계좌 정보</h3>
-    <div class="row"><input id="setBank" placeholder="은행"><input id="setHolder" placeholder="예금주"><input id="setAccount" placeholder="계좌번호"></div>
-    <h3>알림</h3>
-    <label style="display:block;margin:6px 0"><input type="checkbox" id="setAlim"> 알림톡 사용</label>
-    <label style="display:block;margin:6px 0"><input type="checkbox" id="setSms"> SMS 폴백 사용</label>
-    <h3>관리자 알림 수신번호</h3>
+    <h3 style="margin-top:0">口座情報</h3>
+    <div class="row"><input id="setBank" placeholder="銀行"><input id="setHolder" placeholder="口座名義"><input id="setAccount" placeholder="口座番号"></div>
+    <h3>通知</h3>
+    <label style="display:block;margin:6px 0"><input type="checkbox" id="setAlim"> アラームトーク(Kakao)を使用</label>
+    <label style="display:block;margin:6px 0"><input type="checkbox" id="setSms"> SMSフォールバックを使用</label>
+    <h3>管理者通知番号</h3>
     <input id="setAdminPhone" placeholder="01000000000" style="width:100%">
-    <h3>GAS 알림 프록시 URL</h3>
+    <h3>GAS通知プロキシURL</h3>
     <input id="setGasSms" placeholder="https://script.google.com/.../exec" style="width:100%">
-    <button class="btn btn-primary" style="margin-top:16px;width:100%" onclick="saveSettings()">설정 저장</button>
+    <button class="btn btn-primary" style="margin-top:16px;width:100%" onclick="saveSettings()">設定を保存</button>
   </div>
 </div>
 
 <div id="toast"></div>
 
 <script>
-/* 인증 게이트 — 미인증 접근 차단 */
+/* 認証ゲート — 未認証アクセスを遮断 */
 if(sessionStorage.getItem('onban_admin')!=='1'){ location.replace('index.html'); }
 
 const $=s=>document.querySelector(s);
 const api=(p,o)=>fetch(p,o).then(r=>r.json());
-const fmt=t=>(Math.round(t*1000)).toLocaleString()+'원';
+const fmt=t=>(Math.round(t*1000)).toLocaleString()+'ウォン';
 const today=new Date(Date.now()+9*3600*1000).toISOString().slice(0,10);
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800);}
 function logout(){ sessionStorage.removeItem('onban_admin'); location.href='index.html'; }
 
 let curFilter='all', orders=[], settings={};
-const CATS=['메인','국','반찬','김치','아이반찬','기타'];
-const DELIV=['매장픽업','현관앞','경비실','택배보관함','현관에서 직접수령'];
+const CATS=['メイン','汁物','おかず','キムチ','子供向けおかず','その他'];
+const DELIV=['店舗ピックアップ','玄関前','警備室','宅配ボックス','玄関受取'];
 
 function tab(name){
   document.querySelectorAll('[id^=tab-]').forEach(p=>p.classList.add('hide'));
@@ -145,10 +146,10 @@ function tab(name){
   location.hash=name;
 }
 
-/* ───── 메뉴 등록 ───── */
+/* ───── メニュー登録 ───── */
 function menuRowHtml(m={}){
   return `<tr>
-    <td><input class="m-name" value="${(m.name||'').replace(/"/g,'&quot;')}" placeholder="메뉴명"></td>
+    <td><input class="m-name" value="${(m.name||'').replace(/"/g,'&quot;')}" placeholder="メニュー名"></td>
     <td class="tight"><select class="m-cat">${CATS.map(c=>`<option ${c===m.cat?'selected':''}>${c}</option>`).join('')}</select></td>
     <td class="tight num"><input class="m-price" type="number" step="0.5" value="${m.price??''}"></td>
     <td class="tight num"><input class="m-stock" type="number" value="${m.stock??0}"></td>
@@ -182,21 +183,21 @@ function collectMenus(){
   })).filter(m=>m.name);
 }
 async function saveDaily(){
-  const date=$('#menuDate').value; if(!date){ toast('날짜를 선택하세요'); return; }
+  const date=$('#menuDate').value; if(!date){ toast('日付を選択してください'); return; }
   const menus=collectMenus();
   const j=await api('/api/menu/daily',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date,menus})});
-  if(j.success){ toast('메뉴를 저장했습니다'); buildKakao(); } else toast('저장 실패');
+  if(j.success){ toast('メニューを保存しました'); buildKakao(); } else toast('保存に失敗しました');
 }
 function buildKakao(){
   const date=$('#menuDate').value, menus=collectMenus();
   if(!menus.length){ $('#kakaoText').textContent=''; return; }
-  const lines=menus.map(m=>`· ${m.name} ${fmt(m.price)}${m.stock?` (${m.stock}개)`:' (품절)'}`);
-  $('#kakaoText').textContent=`[온반] ${date.slice(5).replace('-','/')} 오늘의 메뉴 🍱\n\n${lines.join('\n')}\n\n주문은 링크에서 부탁드려요!`;
+  const lines=menus.map(m=>`· ${m.name} ${fmt(m.price)}${m.stock?` (${m.stock}点)`:' (品切れ)'}`);
+  $('#kakaoText').textContent=`【オンバン】${date.slice(5).replace('-','/')} 本日のメニュー 🍱\n\n${lines.join('\n')}\n\nご注文はリンクからお願いします！`;
 }
-function copyKakao(){ navigator.clipboard?.writeText($('#kakaoText').textContent); toast('발송문 복사됨'); }
+function copyKakao(){ navigator.clipboard?.writeText($('#kakaoText').textContent); toast('発送文をコピーしました'); }
 document.addEventListener('input',e=>{ if(e.target.closest('#menuRows')) buildKakao(); });
 
-/* ───── 주문 관리 ───── */
+/* ───── 注文管理 ───── */
 function setFilter(f){ curFilter=f; document.querySelectorAll('.fbtn').forEach(b=>b.classList.toggle('active',b.dataset.f===f)); renderOrders(); }
 async function loadOrders(){
   const date=$('#orderDate').value||today;
@@ -212,53 +213,53 @@ function renderOrders(){
   $('#orderEmpty').classList.toggle('hide', list.length>0);
   $('#orderList').innerHTML=list.map(orderCard).join('');
 }
-const SK={pending:'접수중',confirmed:'배송확정',delivered:'배송완료',cancelled:'취소됨'};
+const SK={pending:'受付中',confirmed:'配送確定',delivered:'配送完了',cancelled:'取消'};
 function orderCard(o){
   const items=Array.isArray(o.items)?o.items:[];
-  const itemStr=items.map(it=>`${it.name} ${it.qty}개`).join(', ');
+  const itemStr=items.map(it=>`${it.name} ${it.qty}点`).join(', ');
   const newReq=o.status!=='cancelled' && Number(o.addreq_acked)===0 && (o.additional_request||'').trim();
   return `<div class="ocard s-${o.status}">
     <div class="head">
       <div>
         <div class="who">${o.name||'-'} <span style="font-weight:400;color:var(--muted);font-size:13px">${o.phone||''}</span></div>
-        <div class="meta">${(o.date||'').slice(5)} ${o.time||''} · 수령: ${o.memo||'-'} ${o.addr?'· '+o.addr:''} ${o.is_reorder?'· 🔁재주문':''}</div>
+        <div class="meta">${(o.date||'').slice(5)} ${o.time||''} · 受取: ${o.memo||'-'} ${o.addr?'· '+o.addr:''} ${o.is_reorder?'· 🔁再注文':''}</div>
       </div>
       <span class="pill pill-${o.status}">${SK[o.status]||o.status}</span>
     </div>
-    <div class="items">${itemStr} <b>· 합계 ${fmt(o.total)}</b></div>
+    <div class="items">${itemStr} <b>· 合計 ${fmt(o.total)}</b></div>
     ${(o.additional_request||'').trim()?`<div class="newreq">
-      <span>${newReq?'<span class="dot">● 신규</span> ':''}📝 ${o.additional_request}</span>
-      ${newReq?`<button class="btn btn-ghost btn-sm" onclick="ackReq('${o.id}')">확인 ✓</button>`:''}
+      <span>${newReq?'<span class="dot">● 新規</span> ':''}📝 ${o.additional_request}</span>
+      ${newReq?`<button class="btn btn-ghost btn-sm" onclick="ackReq('${o.id}')">確認 ✓</button>`:''}
     </div>`:''}
     <div class="replyrow">
-      <input id="rep-${o.id}" value="${(o.admin_reply||'').replace(/"/g,'&quot;')}" placeholder="고객 답변 입력...">
-      <button class="btn btn-amber btn-sm" onclick="saveReply('${o.id}')">답변 저장</button>
+      <input id="rep-${o.id}" value="${(o.admin_reply||'').replace(/"/g,'&quot;')}" placeholder="お客様への返信を入力...">
+      <button class="btn btn-amber btn-sm" onclick="saveReply('${o.id}')">返信を保存</button>
     </div>
     <div class="statusrow">
-      ${o.status==='pending'?`<button class="btn btn-primary btn-sm" onclick="setStatus('${o.id}','confirmed')">배송확정</button>`:''}
-      ${o.status==='confirmed'?`<button class="btn btn-primary btn-sm" onclick="setStatus('${o.id}','delivered')">배송완료</button>`:''}
-      ${o.status!=='cancelled'&&o.status!=='delivered'?`<button class="btn btn-danger btn-sm" onclick="setStatus('${o.id}','cancelled')">주문취소</button>`:''}
-      ${o.status==='cancelled'?`<button class="btn btn-line btn-sm" onclick="delOrder('${o.id}')">삭제</button>`:''}
+      ${o.status==='pending'?`<button class="btn btn-primary btn-sm" onclick="setStatus('${o.id}','confirmed')">配送確定</button>`:''}
+      ${o.status==='confirmed'?`<button class="btn btn-primary btn-sm" onclick="setStatus('${o.id}','delivered')">配送完了</button>`:''}
+      ${o.status!=='cancelled'&&o.status!=='delivered'?`<button class="btn btn-danger btn-sm" onclick="setStatus('${o.id}','cancelled')">注文取消</button>`:''}
+      ${o.status==='cancelled'?`<button class="btn btn-line btn-sm" onclick="delOrder('${o.id}')">削除</button>`:''}
     </div>
   </div>`;
 }
 async function setStatus(id,status){
   await api('/api/orders/'+id+'/status',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
   notifyStatus(id,status);
-  toast('상태: '+(SK[status]||status)); loadOrders();
+  toast('状態: '+(SK[status]||status)); loadOrders();
 }
 async function ackReq(id){
-  await api('/api/orders/'+id+'/addreq-ack',{method:'PUT'}); toast('확인 처리'); loadOrders();
+  await api('/api/orders/'+id+'/addreq-ack',{method:'PUT'}); toast('確認しました'); loadOrders();
 }
 async function saveReply(id){
   const reply=$('#rep-'+id).value;
   await api('/api/orders/'+id+'/reply',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({reply})});
   const o=orders.find(x=>x.id===id); notifyReply(o,reply);
-  toast('답변 저장 + 알림 발송'); loadOrders();
+  toast('返信を保存し通知を送信しました'); loadOrders();
 }
-async function delOrder(id){ await api('/api/orders/'+id,{method:'DELETE'}); toast('삭제'); loadOrders(); }
+async function delOrder(id){ await api('/api/orders/'+id,{method:'DELETE'}); toast('削除しました'); loadOrders(); }
 
-/* GAS 알림 (관리자 단말 직접 호출) */
+/* GAS 通知 (管理者端末から直接呼出) */
 function gasSend(payload){
   const url=settings.gasSmsUrl; if(!url) return;
   fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)}).catch(()=>{});
@@ -266,7 +267,7 @@ function gasSend(payload){
 function notifyStatus(id,status){ const o=orders.find(x=>x.id===id); if(o) gasSend({template:'status_'+status,to:o.phone,name:o.name,orderId:id}); }
 function notifyReply(o,reply){ if(o) gasSend({template:'admin_reply',to:o.phone,name:o.name,reply,orderId:o.id}); }
 
-/* ───── 설정 ───── */
+/* ───── 設定 ───── */
 async function loadSettings(){
   const j=await api('/api/settings'); settings=j.settings||{};
   const b=(settings.banks&&settings.banks[0])||{};
@@ -282,7 +283,7 @@ async function saveSettings(){
     alimtalkEnabled:$('#setAlim').checked, smsEnabled:$('#setSms').checked,
     adminPhone:$('#setAdminPhone').value, gasSmsUrl:$('#setGasSms').value }};
   const j=await api('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-  if(j.success){ settings=payload.settings; toast('설정 저장됨'); } else toast('저장 실패');
+  if(j.success){ settings=payload.settings; toast('設定を保存しました'); } else toast('保存に失敗しました');
 }
 
 /* ───── SSE ───── */
@@ -294,12 +295,12 @@ function connectSSE(){
   },500); };
 }
 
-/* ───── 부팅 ───── */
+/* ───── 起動 ───── */
 (async function(){
   $('#menuDate').value=today; $('#orderDate').value=today;
   await loadSettings();
   await loadDaily();
-  // 해시(#orders)로 진입 시 주문탭
+  // ハッシュ(#orders)で進入時は注文タブ
   const h=location.hash.slice(1);
   if(h==='orders'){ tab('orders'); } else { await loadOrders(); updateBadge(); }
   connectSSE();

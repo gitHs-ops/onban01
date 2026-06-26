@@ -138,7 +138,7 @@ async function initDB() {
   const defaults = {
     smsEnabled: 'true',
     alimtalkEnabled: 'true',
-    banks: JSON.stringify([{ bank: '국민은행', holder: '온반', account: '000000-00-000000' }]),
+    banks: JSON.stringify([{ bank: '国民銀行', holder: 'オンバン', account: '000000-00-000000' }]),
     adminPhone: process.env.ADMIN_PHONE || '',
   };
   for (const [k, v] of Object.entries(defaults)) {

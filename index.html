@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>온반 — 엄마의 정성</title>
+<title>オンバン — 母の真心</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/theme.css">
 <style>
-  /* SCR-001 포털 — 검은 표지 + 도선 카드 3종 */
-  body{background:#0c1313}
+  /* SCR-001 ポータル — 黒背景の表紙 + 導線カード3種 */
+  body{background:#0c1313;font-family:'Noto Sans JP','Noto Sans KR',system-ui,sans-serif}
   .wrap{max-width:920px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
   .cover{padding:64px 24px 40px;text-align:center;color:#fff}
   .logo{font-size:52px;font-weight:900;letter-spacing:-1px;
@@ -37,45 +37,45 @@
 <body>
 <div class="wrap">
   <div class="cover">
-    <div class="logo">온반<small>O N B A N</small></div>
-    <div class="slogan">엄마의 정성처럼 따뜻한 집밥 반찬</div>
+    <div class="logo">オンバン<small>O N B A N</small></div>
+    <div class="slogan">母の真心のように温かい家庭のおかず</div>
   </div>
 
   <div class="cards">
     <button class="nav-card admin" onclick="gate('menu-manager.html')">
       <div class="ic">⚙️</div>
-      <h3>관리자 메뉴</h3>
-      <p>메뉴·재고 등록</p>
-      <span class="lock">🔒 비밀번호 필요</span>
+      <h3>管理者メニュー</h3>
+      <p>メニュー・在庫登録</p>
+      <span class="lock">🔒 パスワードが必要</span>
     </button>
     <button class="nav-card" onclick="location.href='onban01.html'">
       <div class="ic">🍱</div>
-      <h3>고객 메뉴</h3>
-      <p>주문하러 가기</p>
+      <h3>顧客メニュー</h3>
+      <p>注文する</p>
       <span class="lock">&nbsp;</span>
     </button>
     <button class="nav-card admin" onclick="gate('menu-manager.html#orders')">
       <div class="ic">📋</div>
-      <h3>주문 관리</h3>
-      <p>접수·배송·완료</p>
-      <span class="lock">🔒 비밀번호 필요</span>
+      <h3>注文管理</h3>
+      <p>受付・配送・完了</p>
+      <span class="lock">🔒 パスワードが必要</span>
     </button>
   </div>
 
-  <div class="foot">© 온반 Onban · 감성소프트웨어</div>
+  <div class="foot">© オンバン Onban · 感性ソフトウェア</div>
 </div>
 
-<!-- PW 모달 -->
+<!-- PW モーダル -->
 <div class="modal-bg" id="pwModal">
   <div class="modal">
-    <h3>관리자 인증</h3>
-    <input id="pwInput" type="password" placeholder="비밀번호" autocomplete="off"
+    <h3>管理者認証</h3>
+    <input id="pwInput" type="password" placeholder="パスワード" autocomplete="off"
       style="width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px"
       onkeydown="if(event.key==='Enter')doAuth()">
-    <p id="pwErr" style="color:var(--danger);font-size:13px;margin:8px 2px 0;display:none">비밀번호가 올바르지 않습니다.</p>
+    <p id="pwErr" style="color:var(--danger);font-size:13px;margin:8px 2px 0;display:none">パスワードが正しくありません。</p>
     <div style="display:flex;gap:10px;margin-top:16px">
-      <button class="btn btn-ghost" style="flex:1" onclick="closePw()">취소</button>
-      <button class="btn btn-primary" style="flex:1" onclick="doAuth()">확인</button>
+      <button class="btn btn-ghost" style="flex:1" onclick="closePw()">キャンセル</button>
+      <button class="btn btn-primary" style="flex:1" onclick="doAuth()">確認</button>
     </div>
   </div>
 </div>
@@ -86,7 +86,7 @@
 let pendingTarget = null;
 
 function gate(target){
-  // sessionStorage 인증 게이트 — 이미 인증되어 있으면 통과
+  // sessionStorage 認証ゲート — 認証済みなら通過
   if(sessionStorage.getItem('onban_admin')==='1'){ location.href = target; return; }
   pendingTarget = target;
   document.getElementById('pwErr').style.display='none';
@@ -113,7 +113,7 @@ async function doAuth(){
   }
 }
 
-// 접근 로그
+// アクセスログ
 fetch('/api/log',{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({page:'portal',ref:document.referrer})}).catch(()=>{});
 </script>
